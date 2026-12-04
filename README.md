@@ -16,7 +16,7 @@ Built for **X Layer TapeOut Accelerate** (Build X Series).
 
 ## Demo vault (Step 06)
 
-`contracts/HardlineVault.sol` holds OKB and never decides on its own. For each payment it builds the facts from onchain state (bits 0–4: signer slots that approved, bit 5: frozen), calls `eval(chipId, facts)` on the TapeOut circuits contract and only transfers on ALLOW. A DENY emits `Blocked` and nothing moves. No owner, no upgrade, no admin withdrawal. Deployed from the site in one transaction; in the demo all five signer slots and the freeze switch belong to the deployer so one wallet can play every role.
+The vault contract (`contracts/HardlineVault.sol`) is written and tested locally. Deployment on X Layer is coming. It never decides on its own: for each payment it builds the facts from onchain state (bits 0–4: signer slots that approved, bit 5: frozen), calls `eval(chipId, facts)` on the TapeOut circuits contract and only transfers on ALLOW. A DENY emits `Blocked` and nothing moves. No owner, no upgrade, no admin withdrawal. The site can deploy it in one transaction; in the demo all five signer slots and the freeze switch belong to the deployer so one wallet can play every role.
 
 Tests (`node test/vault.test.js`, local chain with a netlist-simulating mock): all 64 fact combinations match the rule; 2 approvals → Blocked; 3 approvals + frozen → Blocked; 3 approvals → Released; no double execute; strangers can't approve, freeze or propose.
 
