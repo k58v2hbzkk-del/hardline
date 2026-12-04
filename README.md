@@ -16,7 +16,7 @@ Built for **X Layer TapeOut Accelerate** (Build X Series).
 
 ## Demo vault (Step 06)
 
-The vault contract (`contracts/HardlineVault.sol`) is written and tested locally. Deployment on X Layer is coming. It never decides on its own: for each payment it builds the facts from onchain state (bits 0–4: signer slots that approved, bit 5: frozen), calls `eval(chipId, facts)` on the TapeOut circuits contract and only transfers on ALLOW. A DENY emits `Blocked` and nothing moves. No owner, no upgrade, no admin withdrawal. The site can deploy it in one transaction; in the demo all five signer slots and the freeze switch belong to the deployer so one wallet can play every role.
+The demo vault (`contracts/HardlineVault.sol`) is live on X Layer at [`0xdc2292f89065d41342266ab9b6c6b06394b16b5b`](https://www.oklink.com/xlayer/address/0xdc2292f89065d41342266ab9b6c6b06394b16b5b), wired to processor #267 and Chip #2. On mainnet, payment #0 with 2 approvals was blocked by the chip ([tx](https://www.oklink.com/xlayer/tx/0x4ce0aa62fe66c29e025168b926917764d9a30a14f65683a12a4cd583b1bb42ff)) and released after the 3rd approval ([tx](https://www.oklink.com/xlayer/tx/0x920205b758793200ec21a1a57fb4a9d4ab42f8ffd5baae7ac52ad8b4c96fd763)). The demo uses one wallet for all 5 signer slots. It never decides on its own: for each payment it builds the facts from onchain state (bits 0–4: signer slots that approved, bit 5: frozen), calls `eval(chipId, facts)` on the TapeOut circuits contract and only transfers on ALLOW. A DENY emits `Blocked` and nothing moves. No owner, no upgrade, no admin withdrawal. The site can deploy it in one transaction; in the demo all five signer slots and the freeze switch belong to the deployer so one wallet can play every role.
 
 Tests (`node test/vault.test.js`, local chain with a netlist-simulating mock): all 64 fact combinations match the rule; 2 approvals → Blocked; 3 approvals + frozen → Blocked; 3 approvals → Released; no double execute; strangers can't approve, freeze or propose.
 
@@ -25,7 +25,8 @@ Tests (`node test/vault.test.js`, local chain with a netlist-simulating mock): a
 | Contract | Address / call |
 | --- | --- |
 | TapeOut factory | `0x1f09daefa827f02cbb40967cc91b259763760761` — `createCPU`, `deployFee` |
-| Hardline processor | set in `src/chain.js` (`XL.hardline`) after creation |
+| Processor #267 (circuits) | `0xe10931e0cfb42c76ced25b4712e7553f24a3d9e9` — circuit ID `2` (22 gates, 154 bytes) |
+| Demo vault | `0xdc2292f89065d41342266ab9b6c6b06394b16b5b` — obeys Chip #2 |
 | Per chip | `mint(0, n)` on transistors, `tapeout(bytes,uint32,uint32)`, `eval(uint256,bytes)`, `circuitInfo(uint256)` |
 
 `eval` input bytes: condition *i* is bit `i & 7` of byte `i >> 3`. Output byte `0x01` = ALLOW, `0x00` = DENY.
